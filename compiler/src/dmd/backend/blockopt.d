@@ -1763,7 +1763,7 @@ private void brtailrecursion(ref BlockOpt bo, ref uint changes)
         funcsym_p.Sfunc.Fflags |= Fnotailrecursion;
         return;
     }
-    if (anyAddressesOfLocals())
+    if (anyAddressesOfLocals(globsym[]))
     {
         funcsym_p.Sfunc.Fflags |= Fnotailrecursion; // https://github.com/dlang/dmd/issues/22069
         return;
@@ -2326,14 +2326,17 @@ private void blexit(ref BlockOpt bo, ref uint changes)
 
 /***********************************
  * Determine if any addresses of locals on the stack are taken.
+ * Params:
+ *      localSyms = local Symbols
  * Returns:
- *      true for addresses taken
+ *      true if any addresses taken
  */
 @trusted
 private
-bool anyAddressesOfLocals()
+pure
+bool anyAddressesOfLocals(const Symbol*[] localSyms)
 {
-    foreach (si, s; globsym[])
+    foreach (s; localSyms)
     {
         if ((sytab[s.Sclass] & SCSS) &&     // only check stack variables
             !(s.Sflags & SFLdistinct))       // address was taken
