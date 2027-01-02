@@ -1777,6 +1777,12 @@ public void deadvar()
                 {
                     s.Srange = vec_realloc(s.Srange, bo.dfo.length);
                     vec_clear(s.Srange);
+                    /* This prevents arguments passed in registers from being
+                     * assigned to the same register.
+                     * https://github.com/dlang/dmd/issues/24640
+                     */
+                    if ((s.Sclass == SC.fastpar || s.Sclass == SC.shadowreg) && bo.dfo.length)
+			vec_setbit(0, s.Srange);
                 }
             }
         }

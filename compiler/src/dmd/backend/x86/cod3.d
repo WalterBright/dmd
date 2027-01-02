@@ -3081,6 +3081,7 @@ void genmovreg(ref CodeBuilder cdb, reg_t to, reg_t from, tym_t tym = TYMAX)
 
     if (to != from)
     {
+        //debug printf("genmovreg(to = %s, from = %s)\n", regm_str(mask(to)), regm_str(mask(from)));
         if (tym == TYMAX) tym = TYsize_t; // avoid register slicing
         switch (_X(to, from))
         {

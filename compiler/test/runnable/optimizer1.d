@@ -8,6 +8,30 @@ import core.math : fabs;
 import core.simd;
 
 /****************************************************/
+// https://github.com/dlang/dmd/issues/24640
+
+uint g24640(int x) { return x; }
+
+int f24640(int a, int b, int s, uint c, ubyte d)
+{
+    uint acc;
+    a = rol(cast(uint)a, 3);
+    for (int i; i < 1; i++)
+    {
+        b = cast(byte)g24640(d);
+        c = d;
+    }
+    if (s == 12)
+        acc = b;
+    return c + acc;
+}
+
+void test24640()
+{
+    assert(f24640(-1, 1, 0, 0xFF, 0x3F) == 0x3F);
+}
+
+/****************************************************/
 // https://github.com/dlang/dmd/issues/24111
 
 long f_24111(ulong a, long b) { return (a & 0xFFFF_FFFF) + (b <= 0); }
@@ -1138,6 +1162,7 @@ void test24638()
 
 void main()
 {
+    test24640();
     test24111();
     test24112();
     test24113();
