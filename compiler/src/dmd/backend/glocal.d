@@ -63,29 +63,34 @@ struct loc_t
 }
 
 
-///////////////////////////////
-// This optimization attempts to replace sequences like:
-//      x = func();
-//      y = 3;
-//      z = x + 5;
-// with:
-//      y = 3;
-//      z = (x = func()) + 5;
-// In other words, we attempt to localize expressions by moving them
-// as near as we can to where they are used. This should minimize
-// temporary generation and register usage.
+/************************************
+ * This optimization attempts to replace sequences like:
+ *      x = func();
+ *      y = 3;
+ *      z = x + 5;
+ * with:
+ *      y = 3;
+ *      z = (x = func()) + 5;
+ * In other words, we attempt to localize expressions by moving them
+ * as near as we can to where they are used. This should minimize
+ * temporary generation and register usage.
+ * Parameters:
+ *	startblock = starting block
+ *	localSymtabLength = number of entries in globsym[]
+ *      changes = incremented on changes made
+ */
 
 @trusted
-void localize(ref BlockOpt bo, ref uint changes)
+void localize(block* startblock, size_t localSymtabLength, ref uint changes)
 {
     if (debugc) printf("localize()\n");
 
     __gshared Barray!(loc_t) loctab;       // cache the array so it usually won't need reallocating
 
-    // Table should not get any larger than the symbol table
-    loctab.setLength(globsym.length);
+    // Table should not get any larger than the local symbol table
+    loctab.setLength(localSymtabLength);
 
-    foreach (b; BlockRange(bo.startblock))       // for each block
+    foreach (b; BlockRange(startblock))          // for each block
     {
         loctab.setLength(0);                     // start over for each block
         if (b.Belem &&

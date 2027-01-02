@@ -430,7 +430,7 @@ void optfunc(ref GlobalOptimizer go, ref BlockOpt bo)
          * code generation which assumes at most one (localgotoffset).
          */
         if (go.mfoptim & MFlocal)
-            localize(bo, go.changes);      // improve expression locality
+            localize(bo.startblock, globsym.length, go.changes);  // improve expression locality
         if (go.mfoptim & MFda)
             rmdeadass(go, bo, go.changes); /* remove dead assignments       */
 
