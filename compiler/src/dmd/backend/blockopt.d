@@ -1856,9 +1856,9 @@ private void brtailrecursion(ref BlockOpt bo, ref uint changes)
                 }
                 else
                 {
-                    int si = 0;
+                    size_t si = 0;
                     elem* e2 = null;
-                    *pe = assignparams(&e.E2,&si,&e2);
+                    *pe = assignparams(e.E2,si,e2);
                     *pe = el_combine(*pe,e2);
                 }
                 el_free(e);
@@ -1895,28 +1895,27 @@ private void brtailrecursion(ref BlockOpt bo, ref uint changes)
  */
 
 @trusted
-private elem* assignparams(elem** pe,int* psi,elem** pe2)
+private elem* assignparams(ref elem* pe,ref size_t si,ref elem* pe2)
 {
-    elem* e = *pe;
+    elem* e = pe;
 
-        if (e.Eoper == OPparam)
+    if (e.Eoper == OPparam)
     {
         elem* ea = null;
         elem* eb = null;
-        elem* e2 = assignparams(&e.E2,psi,&eb);
-        elem* e1 = assignparams(&e.E1,psi,&ea);
+        elem* e2 = assignparams(e.E2,si,eb);
+        elem* e1 = assignparams(e.E1,si,ea);
         e.E1 = null;
         e.E2 = null;
         e = el_combine(e1,e2);
-        *pe2 = el_combine(eb,ea);
+        pe2 = el_combine(eb,ea);
     }
     else
     {
-        int si = *psi;
         type* t;
 
-        assert(si < globsym.length);
         Symbol* sp = globsym[si];
+        ++si;
         Symbol* s = symbol_genauto(sp.Stype);
         s.Sfl = FL.auto_;
         OPER op = OPeq;
@@ -1934,12 +1933,11 @@ private elem* assignparams(elem** pe,int* psi,elem** pe2)
         e = el_bin(op,TYvoid,es,e);
         if (op == OPstreq)
             e.ET = t;
-        *pe2 = el_bin(op,TYvoid,el_var(sp),el_copytree(es));
-        (*pe2).E1.Ety = es.Ety;
+        pe2 = el_bin(op,TYvoid,el_var(sp),el_copytree(es));
+        pe2.E1.Ety = es.Ety;
         if (op == OPstreq)
-            (*pe2).ET = t;
-        *psi = ++si;
-        *pe = null;
+            pe2.ET = t;
+        pe = null;
     }
     return e;
 }
