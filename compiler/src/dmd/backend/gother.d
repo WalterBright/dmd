@@ -137,7 +137,7 @@ private __gshared
 public
 void constprop(ref Barray!DefNode defnod, ref BlockOpt bo, ref uint changes)
 {
-    rd_compute(defnod, bo, eqrelinc, changes);
+    rd_compute(defnod, bo, bo.dfo[], eqrelinc, changes);
     intranges(eqrelinc.rellist, eqrelinc.inclist, changes);        // compute integer ranges
     eqeqranges(eqrelinc.eqeqlist);       // see if we can eliminate some relationals
 
@@ -146,20 +146,25 @@ void constprop(ref Barray!DefNode defnod, ref BlockOpt bo, ref uint changes)
 
 /************************************
  * Compute reaching definitions.
+ * Params:
+ *    defnod = array of definition nodes
+ *    bo = block optimization aggregate
+ *    dfo = array of blocks in Depth First Order
+ *    eqrelinc = aggregate of EqRelInc
+ *    changes = incremented if any changes are made
  * Note: RD vectors are destroyed by this.
  */
 
 @trusted
-private void rd_compute(ref Barray!DefNode defnod, ref BlockOpt bo, ref EqRelInc eqrelinc, ref uint changes)
+private void rd_compute(ref Barray!DefNode defnod, ref BlockOpt bo, block*[] dfo, ref EqRelInc eqrelinc, ref uint changes)
 {
     if (debugc) printf("constprop()\n");
-    assert(bo.dfo);
     flowrd(go, bo);           /* compute reaching definitions (rd)    */
     if (defnod.length == 0)   /* if no reaching defs                  */
         return;
     assert(eqrelinc.rellist.length == 0 && eqrelinc.inclist.length == 0 && eqrelinc.eqeqlist.length == 0);
     block_clearvisit(bo.startblock);
-    foreach (b; bo.dfo[])    // for each block
+    foreach (b; dfo[])    // for each block
     {
         switch (b.bc)
         {
@@ -176,7 +181,7 @@ private void rd_compute(ref Barray!DefNode defnod, ref BlockOpt bo, ref EqRelInc
         }
     }
 
-    foreach (i, b; bo.dfo[])    // for each block
+    foreach (i, b; dfo[])    // for each block
     {
         //printf("block %d Bin ",i); vec_println(b.Binrd);
         //printf("       Bout "); vec_println(b.Boutrd);
@@ -190,14 +195,12 @@ private void rd_compute(ref Barray!DefNode defnod, ref BlockOpt bo, ref EqRelInc
             debug
             if (!(vec_equal(b.Binrd,b.Boutrd)))
             {
-                int j;
-
                 printf("block %d Binrd ", cast(int) i); vec_println(b.Binrd);
                 printf("       Boutrd "); vec_println(b.Boutrd);
                 WReqn(b.Belem);
                 printf("\n");
                 vec_xorass(b.Binrd,b.Boutrd);
-                j = cast(int)vec_index(0,b.Binrd);
+                auto j = cast(int)vec_index(0,b.Binrd);
                 WReqn(defnod[j].DNelem);
                 printf("\n");
             }
@@ -936,7 +939,7 @@ public bool findloopparameters(ref Barray!DefNode defnod, elem* erel, ref elem* 
     if (!(sytab[v.Sclass] & SCRD))
         return false;
 
-    rd_compute(defnod, bo, eqrelinc, changes);     // compute rellist, inclist, eqeqlist
+    rd_compute(defnod, bo, bo.dfo[], eqrelinc, changes);     // compute rellist, inclist, eqeqlist
 
     /* Find `erel` in `rellist`
      */
